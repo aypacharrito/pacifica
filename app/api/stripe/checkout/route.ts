@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const paymentOption = form.get("paymentOption");
   if (paymentOption !== "annual" && paymentOption !== "installments") return new Response("Select a payment option.", { status: 400 });
-  if (form.get("termsAccepted") !== "yes") return new Response("Please review and accept the membership agreement.", { status: 400 });
+  if (form.get("termsAccepted") !== "yes") return new Response("Please review and accept the Pacifica service terms.", { status: 400 });
   if (form.get("billingConsent") !== "yes") return new Response("Please check the payment authorization box before continuing.", { status: 400 });
 
   const user = await currentUser();
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     payment_method_types: ["card"] as Stripe.Checkout.SessionCreateParams.PaymentMethodType[],
     wallet_options: { link: { display: "never" as const } },
     success_url: `${base}/api/stripe/confirm?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${base}/membership?payment=cancelled`,
+    cancel_url: `${base}/access?payment=cancelled`,
   };
 
   if (paymentOption === "annual") {
@@ -43,11 +43,11 @@ export async function POST(request: Request) {
       ...common,
       mode: "subscription",
       line_items: [
-        { price_data: { currency: "usd", unit_amount: 47988, recurring: { interval: "year" }, product_data: { name: "Pacifica annual membership" } }, quantity: 1 },
-        { price_data: { currency: "usd", unit_amount: 5000, product_data: { name: "One-time broker fee" } }, quantity: 1 },
+        { price_data: { currency: "usd", unit_amount: 47988, recurring: { interval: "year" }, product_data: { name: "Pacifica annual legal access" } }, quantity: 1 },
+        { price_data: { currency: "usd", unit_amount: 5000, product_data: { name: "One-time setup fee" } }, quantity: 1 },
       ],
-      metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "broker_50_plus_annual_47988" },
-      subscription_data: { metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "broker_50_plus_annual_47988" } },
+      metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "setup_50_plus_annual_47988" },
+      subscription_data: { metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "setup_50_plus_annual_47988" } },
     });
     redirect(session.url!);
   }
@@ -56,11 +56,12 @@ export async function POST(request: Request) {
     ...common,
     mode: "subscription",
     line_items: [
-      { price_data: { currency: "usd", unit_amount: 3999, recurring: { interval: "month" }, product_data: { name: "Pacifica monthly membership installment" } }, quantity: 1 },
-      { price_data: { currency: "usd", unit_amount: 5000, product_data: { name: "One-time broker fee" } }, quantity: 1 },
+      { price_data: { currency: "usd", unit_amount: 3999, recurring: { interval: "month" }, product_data: { name: "Pacifica monthly legal access" } }, quantity: 1 },
+      { price_data: { currency: "usd", unit_amount: 5000, product_data: { name: "One-time setup fee" } }, quantity: 1 },
     ],
-    metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "broker_50_plus_monthly_3999" },
-    subscription_data: { metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "broker_50_plus_monthly_3999" } },
+    metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "setup_50_plus_monthly_3999" },
+    subscription_data: { metadata: { clerk_user_id: userId, terms_version: TERMS_VERSION, billing_plan: "setup_50_plus_monthly_3999" } },
   });
   redirect(session.url!);
 }
+
