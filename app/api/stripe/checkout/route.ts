@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const common = {
     client_reference_id: userId,
     customer_email: email,
-    payment_method_types: ["card"] as Stripe.Checkout.SessionCreateParams.PaymentMethodType[],
+    payment_method_types: ["card"] as ["card"],
     wallet_options: { link: { display: "never" as const } },
     success_url: `${base}/api/stripe/confirm?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/access?payment=cancelled`,
